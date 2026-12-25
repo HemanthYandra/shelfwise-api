@@ -1,0 +1,17 @@
+# Compiled build output
+target/
+
+# Secrets & environment variables
+.env
+*.env
+
+# macOS junk
+.DS_Store
+
+# IDE settings
+.vscode/
+.idea/
+*.iml
+
+# Logs
+*.log
