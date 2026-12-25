@@ -5,6 +5,7 @@ import com.hemanth.shelfwise.entity.ReadingStatus;
 import com.hemanth.shelfwise.entity.User;
 import com.hemanth.shelfwise.repository.UserRepository;
 import com.hemanth.shelfwise.service.ShelfService;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -24,8 +25,11 @@ public class ShelfWebController {
     }
 
     private User currentUser(Principal principal) {
+        if (principal == null || principal.getName() == null || principal.getName().isBlank()) {
+            throw new AccessDeniedException("Authentication required");
+        }
         return userRepository.findByUsername(principal.getName())
-                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
+                .orElseThrow(() -> new IllegalStateException("Authenticated user not found: " + principal.getName()));
     }
 
     @GetMapping
@@ -36,7 +40,6 @@ public class ShelfWebController {
         User user = currentUser(principal);
         model.addAttribute("items", shelfService.getShelf(user.getId(), status));
         model.addAttribute("selectedStatus", status);
-        model.addAttribute("viewerUserId", user.getId());
         return "shelf/list";
     }
 

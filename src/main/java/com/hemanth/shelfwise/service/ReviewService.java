@@ -38,7 +38,6 @@ public class ReviewService {
     }
 
     public List<ReviewResponse> getReviewsForBook(Long bookId, Long viewerUserId) {
-        // Look up viewer's shelf status ONCE per request
         boolean viewerFinished = viewerUserId != null
                 && shelfService.getUserReadingStatus(viewerUserId, bookId) == ReadingStatus.FINISHED;
 
@@ -83,7 +82,6 @@ public class ReviewService {
         review.setRating(request.rating());
         review.setRawNotes(request.rawNotes().trim());
         review.setHasSpoilers(request.hasSpoilers());
-        // Editing raw_notes clears stale AI fields per data rule
         review.setPolishedReview(null);
         review.setTagline(null);
         review.getMoodTags().clear();

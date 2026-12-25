@@ -132,13 +132,12 @@
         </header>
 
         <div class="tabs">
-            <a th:href="@{/shelf(viewerUserId=${viewerUserId})}"
-                th:classappend="${selectedStatus == null} ? 'active'">All</a>
-            <a th:href="@{/shelf(viewerUserId=${viewerUserId}, status='TO_READ')}"
+            <a th:href="@{/shelf}" th:classappend="${selectedStatus == null} ? 'active'">All</a>
+            <a th:href="@{/shelf(status='TO_READ')}"
                 th:classappend="${selectedStatus?.name() == 'TO_READ'} ? 'active'">To Read</a>
-            <a th:href="@{/shelf(viewerUserId=${viewerUserId}, status='READING')}"
+            <a th:href="@{/shelf(status='READING')}"
                 th:classappend="${selectedStatus?.name() == 'READING'} ? 'active'">Reading</a>
-            <a th:href="@{/shelf(viewerUserId=${viewerUserId}, status='FINISHED')}"
+            <a th:href="@{/shelf(status='FINISHED')}"
                 th:classappend="${selectedStatus?.name() == 'FINISHED'} ? 'active'">Finished</a>
         </div>
 
@@ -148,15 +147,13 @@
 
         <div class="item" th:each="item : ${items}">
             <div>
-                <a class="title" th:href="@{/books/{id}(id=${item.bookId}, viewerUserId=${viewerUserId})}"
-                    th:text="${item.title}">Book Title</a>
+                <a class="title" th:href="@{/books/{id}(id=${item.bookId})}" th:text="${item.title}">Book Title</a>
                 <div class="meta"
                     th:text="'by ' + ${item.author} + (${item.genre != null} ? ' · ' + ${item.genre} : '')">Author</div>
             </div>
             <div class="actions">
                 <form th:action="@{/shelf/{bookId}/status(bookId=${item.bookId})}" method="post"
                     style="display:flex; gap:6px;">
-                    <input type="hidden" name="viewerUserId" th:value="${viewerUserId}">
                     <select name="status">
                         <option value="TO_READ" th:selected="${item.status.name() == 'TO_READ'}">To Read</option>
                         <option value="READING" th:selected="${item.status.name() == 'READING'}">Reading</option>
@@ -165,7 +162,6 @@
                     <button type="submit">Update</button>
                 </form>
                 <form th:action="@{/shelf/{bookId}/remove(bookId=${item.bookId})}" method="post">
-                    <input type="hidden" name="viewerUserId" th:value="${viewerUserId}">
                     <button class="danger" type="submit">Remove</button>
                 </form>
             </div>

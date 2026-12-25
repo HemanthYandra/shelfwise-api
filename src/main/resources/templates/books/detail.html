@@ -123,6 +123,17 @@
             font-size: 0.9rem;
             margin-top: 6px;
         }
+
+        .muted-note {
+            color: #a1a1aa;
+            font-size: 0.92rem;
+            margin: 0;
+        }
+
+        .muted-note a {
+            color: #fb923c;
+            text-decoration: none;
+        }
     </style>
 </head>
 
@@ -130,7 +141,7 @@
     <div class="container">
         <div class="top-nav">
             <a th:href="@{/books}">&larr; Back to Catalog</a>
-            <a th:href="@{/shelf(viewerUserId=${viewerUserId})}">My Shelf &rarr;</a>
+            <a th:href="@{/shelf}">My Shelf &rarr;</a>
         </div>
 
         <div class="card">
@@ -145,9 +156,8 @@
                     th:text="'Avg Rating: ' + (${averageRating != null} ? ${#numbers.formatDecimal(averageRating, 1, 1)} + ' / 5' : 'No ratings yet')">Rating</span>
             </div>
 
-            <form th:action="@{/shelf/add}" method="post"
+            <form th:if="${currentUsername != null}" th:action="@{/shelf/add}" method="post"
                 style="margin-top:16px; display:flex; gap:10px; align-items:center;">
-                <input type="hidden" name="viewerUserId" th:value="${viewerUserId}">
                 <input type="hidden" name="bookId" th:value="${book.id}">
                 <select name="status">
                     <option value="TO_READ" th:selected="${readingStatus?.name() == 'TO_READ'}">To Read</option>
@@ -157,12 +167,14 @@
                 <button type="submit" th:text="${readingStatus == null} ? 'Add to Shelf' : 'Update Shelf'">Add to
                     Shelf</button>
             </form>
+            <p class="muted-note" th:if="${currentUsername == null}" style="margin-top:16px;">
+                <a th:href="@{/login}">Sign in</a> to track this book on your shelf.
+            </p>
         </div>
 
         <div class="card">
             <h2>Write a Review</h2>
-            <form th:action="@{/books/{id}/reviews(id=${book.id})}" method="post">
-                <input type="hidden" name="viewerUserId" th:value="${viewerUserId}">
+            <form th:if="${currentUsername != null}" th:action="@{/books/{id}/reviews(id=${book.id})}" method="post">
                 <label>Rating:
                     <select name="rating">
                         <option value="5">5 ★</option>
@@ -178,6 +190,9 @@
                     <button type="submit">Post Review</button>
                 </div>
             </form>
+            <p class="muted-note" th:if="${currentUsername == null}">
+                <a th:href="@{/login}">Sign in</a> to post a review.
+            </p>
         </div>
 
         <div class="card">

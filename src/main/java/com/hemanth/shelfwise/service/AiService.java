@@ -39,7 +39,7 @@ public class AiService {
             BookRepository bookRepository,
             @Value("${shelfwise.ai.api-key:}") String apiKey,
             @Value("${shelfwise.ai.base-url:https://integrate.api.nvidia.com/v1}") String baseUrl,
-            @Value("${shelfwise.ai.model:meta/llama-3.1-8b-instruct}") String model) {
+            @Value("${shelfwise.ai.model:nvidia/nemotron-3.5-lightning-30b-a3b}") String model) {
         this.reviewRepository = reviewRepository;
         this.bookRepository = bookRepository;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
@@ -63,6 +63,7 @@ public class AiService {
         return ReviewResponse.full(reviewRepository.save(review));
     }
 
+    @Transactional
     public SpoilerCheckResponse detectSpoilers(Long reviewId, User currentUser) {
         Review review = getOwnedReview(reviewId, currentUser, "check");
 
@@ -70,6 +71,12 @@ public class AiService {
                 + "then a one-sentence reason.\nReview: " + review.getRawNotes();
         String answer = callChatCompletion(prompt).trim();
         boolean isSpoiler = answer.toUpperCase().startsWith("YES");
+
+        if (isSpoiler && !review.isHasSpoilers()) {
+            review.setHasSpoilers(true);
+            reviewRepository.save(review);
+        }
+
         return new SpoilerCheckResponse(reviewId, isSpoiler, answer);
     }
 
