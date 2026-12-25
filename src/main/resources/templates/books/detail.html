@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${book.title} + ' — ShelfWise'">Book Detail</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f0f10;
+            color: #f4f4f5;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .back {
+            display: inline-block;
+            color: #fb923c;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 14px;
+            padding: 28px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #27272a;
+            color: #fdba74;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+        }
+
+        .author {
+            color: #a1a1aa;
+            font-size: 1.05rem;
+            margin-bottom: 18px;
+        }
+
+        .desc {
+            line-height: 1.6;
+            color: #e4e4e7;
+            margin-bottom: 20px;
+        }
+
+        .meta {
+            border-top: 1px solid #27272a;
+            padding-top: 14px;
+            font-size: 0.88rem;
+            color: #a1a1aa;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a class="back" th:href="@{/books}">&larr; Back to Catalog</a>
+        <div class="card">
+            <span class="badge" th:if="${book.genre != null}" th:text="${book.genre}">Genre</span>
+            <h1 th:text="${book.title}">Book Title</h1>
+            <div class="author" th:text="'by ' + ${book.author}">by Author</div>
+            <p class="desc" th:text="${book.description != null ? book.description : 'No description available yet.'}">
+                Description</p>
+            <div class="meta">
+                <span th:if="${book.isbn != null}" th:text="'ISBN: ' + ${book.isbn}">ISBN</span>
+                <span th:text="'Status: ' + ${book.status}">Status</span>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShelfWise — Book Catalog</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f0f10;
+            color: #f4f4f5;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #fb923c;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        input,
+        select,
+        button {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #2e2e32;
+            background: #18181b;
+            color: #f4f4f5;
+            font-size: 0.95rem;
+        }
+
+        button {
+            background: #f97316;
+            border-color: #f97316;
+            color: #0f0f10;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #fb923c;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 18px;
+            text-decoration: none;
+            color: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: #f97316;
+        }
+
+        .card h2 {
+            margin: 0 0 6px;
+            font-size: 1.15rem;
+            color: #f4f4f5;
+        }
+
+        .author {
+            color: #a1a1aa;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #27272a;
+            color: #fdba74;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            margin-bottom: 10px;
+        }
+
+        .desc {
+            font-size: 0.88rem;
+            color: #d4d4d8;
+            line-height: 1.4;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 28px;
+            align-items: center;
+        }
+
+        .pagination a {
+            color: #fb923c;
+            text-decoration: none;
+            padding: 8px 14px;
+            border: 1px solid #2e2e32;
+            border-radius: 8px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #a1a1aa;
+            padding: 40px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>ShelfWise Catalog</h1>
+            <span th:text="${books.totalElements} + ' books'">0 books</span>
+        </header>
+
+        <form class="search-bar" th:action="@{/books}" method="get">
+            <input type="text" name="keyword" placeholder="Search title or author..." th:value="${keyword}">
+            <input type="text" name="genre" placeholder="Genre (e.g. Sci-Fi)" th:value="${genre}">
+            <button type="submit">Search</button>
+            <a th:href="@{/books}"
+                style="color:#a1a1aa; align-self:center; text-decoration:none; font-size:0.9rem;">Reset</a>
+        </form>
+
+        <div class="empty" th:if="${books.empty}">
+            No books matched your search.
+        </div>
+
+        <div class="grid" th:if="${!books.empty}">
+            <a class="card" th:each="book : ${books.content}" th:href="@{/books/{id}(id=${book.id})}">
+                <span class="badge" th:if="${book.genre != null}" th:text="${book.genre}">Genre</span>
+                <h2 th:text="${book.title}">Book Title</h2>
+                <div class="author" th:text="'by ' + ${book.author}">by Author</div>
+                <div class="desc" th:text="${book.description}">Description</div>
+            </a>
+        </div>
+
+        <div class="pagination" th:if="${books.totalPages > 1}">
+            <a th:if="${books.hasPrevious()}"
+                th:href="@{/books(page=${books.number - 1}, size=${books.size}, genre=${genre}, keyword=${keyword})}">Previous</a>
+            <span th:text="'Page ' + (${books.number} + 1) + ' of ' + ${books.totalPages}">Page 1 of 1</span>
+            <a th:if="${books.hasNext()}"
+                th:href="@{/books(page=${books.number + 1}, size=${books.size}, genre=${genre}, keyword=${keyword})}">Next</a>
+        </div>
+    </div>
+</body>
+
+</html>
