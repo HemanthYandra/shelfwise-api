@@ -81,7 +81,8 @@ public class SecurityConfig {
     public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/books", "/books/*", "/login", "/register", "/css/**", "/js/**")
+                        .requestMatchers("/", "/books", "/books/*", "/login", "/register", "/error",
+                                        "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/css/**", "/js/**")
                         .permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/author/**").hasRole("AUTHOR")
