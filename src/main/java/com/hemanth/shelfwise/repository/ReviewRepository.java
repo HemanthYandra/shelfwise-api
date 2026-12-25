@@ -16,4 +16,16 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     @Query("SELECT AVG(r.rating) FROM Review r WHERE r.book.id = :bookId")
     Double findAverageRatingByBookId(@Param("bookId") Long bookId);
+
+    @Query("SELECT r.rating, COUNT(r) FROM Review r WHERE r.book.id = :bookId GROUP BY r.rating")
+    List<Object[]> countRatingDistributionForBook(@Param("bookId") Long bookId);
+
+    @Query("SELECT COUNT(r) FROM Review r WHERE r.book.id = :bookId")
+    long countByBookId(@Param("bookId") Long bookId);
+
+    @Query("SELECT COUNT(r) FROM Review r WHERE r.book.addedBy.id = :authorId AND r.book.deletedAt IS NULL")
+    long countByAuthorId(@Param("authorId") Long authorId);
+
+    @Query("SELECT AVG(r.rating) FROM Review r WHERE r.book.addedBy.id = :authorId AND r.book.deletedAt IS NULL")
+    Double findAverageRatingByAuthorId(@Param("authorId") Long authorId);
 }

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Author Dashboard — ShelfWise</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f0f10;
+            color: #f4f4f5;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #fb923c;
+        }
+
+        a.nav {
+            color: #d4d4d8;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .stat .label {
+            color: #a1a1aa;
+            font-size: 0.85rem;
+        }
+
+        .stat .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fb923c;
+            margin-top: 6px;
+        }
+
+        .card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 1.15rem;
+            color: #fdba74;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-top: 1px solid #27272a;
+        }
+
+        .row:first-of-type {
+            border-top: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Author Dashboard</h1>
+            <a class="nav" th:href="@{/books}">&larr; Back to Catalog</a>
+        </header>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="label">Books Published</div>
+                <div class="value" th:text="${analytics.totalBooksPublished}">0</div>
+            </div>
+            <div class="stat">
+                <div class="label">Total Readers</div>
+                <div class="value" th:text="${analytics.totalReaders}">0</div>
+            </div>
+            <div class="stat">
+                <div class="label">Total Reviews</div>
+                <div class="value" th:text="${analytics.totalReviews}">0</div>
+            </div>
+            <div class="stat">
+                <div class="label">Average Rating</div>
+                <div class="value"
+                    th:text="${analytics.overallAverageRating != null ? #numbers.formatDecimal(analytics.overallAverageRating, 1, 1) : '—'}">
+                    —</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Readers by Status</h2>
+            <div class="row"><span>To Read</span><strong th:text="${analytics.readersByStatus['TO_READ']}">0</strong>
+            </div>
+            <div class="row"><span>Reading</span><strong th:text="${analytics.readersByStatus['READING']}">0</strong>
+            </div>
+            <div class="row"><span>Finished</span><strong th:text="${analytics.readersByStatus['FINISHED']}">0</strong>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Your Books</h2>
+            <div th:if="${#lists.isEmpty(books)}" style="color:#a1a1aa;">You haven't added any books yet.</div>
+            <div class="row" th:each="b : ${books}">
+                <span th:text="${b.title}">Book Title</span>
+                <span style="color:#a1a1aa;" th:text="${b.status}">Status</span>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
