@@ -78,23 +78,23 @@
     <div class="container">
         <a class="back" th:href="@{/books}">&larr; Back to Catalog</a>
         <div class="card">
-            <h1>Add a Book</h1>
-            <form th:action="@{/author/books}" method="post">
+            <h1 th:text="${pageTitle}">Add a Book</h1>
+            <form th:action="@{${formAction}}" th:object="${bookRequest}" method="post">
                 <label for="title">Title</label>
-                <input id="title" type="text" name="title" required>
-
+                <input id="title" type="text" th:field="*{title}" required>
+            
                 <label for="author">Author</label>
-                <input id="author" type="text" name="author" required>
-
+                <input id="author" type="text" th:field="*{author}" required>
+            
                 <label for="genre">Genre</label>
-                <input id="genre" type="text" name="genre" placeholder="e.g. Sci-Fi, Thriller">
-
+                <input id="genre" type="text" th:field="*{genre}" placeholder="e.g. Sci-Fi, Thriller">
+            
                 <label for="isbn">ISBN</label>
-                <input id="isbn" type="text" name="isbn" placeholder="Optional">
-
+                <input id="isbn" type="text" th:field="*{isbn}" placeholder="Optional">
+            
                 <label for="description">Description</label>
-                <textarea id="description" name="description"></textarea>
-
+                <textarea id="description" th:field="*{description}"></textarea>
+            
                 <button type="submit">Submit Book</button>
             </form>
         </div>

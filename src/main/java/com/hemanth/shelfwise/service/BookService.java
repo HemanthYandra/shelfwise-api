@@ -34,6 +34,11 @@ public class BookService {
                 .map(BookResponse::from);
     }
 
+    public Page<BookResponse> listBooksByStatus(BookStatus status, Pageable pageable) {
+        return bookRepository.findByStatusAndDeletedAtIsNull(status, pageable)
+                .map(BookResponse::from);
+    }
+
     public BookResponse getBookById(Long id) {
         Book book = bookRepository.findByIdAndStatusAndDeletedAtIsNull(id, BookStatus.APPROVED)
                 .orElseThrow(() -> new ResourceNotFoundException("Book not found with id: " + id));
@@ -88,6 +93,11 @@ public class BookService {
         book.setGenre(request.genre() == null ? null : request.genre().trim());
         book.setIsbn(isbn);
         book.setDescription(request.description());
+
+        if (!isAdmin) {
+            book.setStatus(BookStatus.PENDING);
+        }
+
         return BookResponse.from(bookRepository.save(book));
     }
 

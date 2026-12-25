@@ -12,6 +12,7 @@ import com.hemanth.shelfwise.exception.ResourceNotFoundException;
 import com.hemanth.shelfwise.repository.BookRepository;
 import com.hemanth.shelfwise.repository.ReviewRepository;
 import com.hemanth.shelfwise.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,7 +77,7 @@ public class ReviewService {
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + reviewId));
 
         if (!review.getUser().getId().equals(userId)) {
-            throw new IllegalStateException("You can only edit your own reviews");
+            throw new AccessDeniedException("You can only edit your own reviews");
         }
 
         review.setRating(request.rating());
@@ -94,7 +95,7 @@ public class ReviewService {
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + reviewId));
 
         if (!review.getUser().getId().equals(userId)) {
-            throw new IllegalStateException("You can only delete your own reviews");
+            throw new AccessDeniedException("You can only delete your own reviews");
         }
 
         reviewRepository.delete(review);

@@ -19,6 +19,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
     List<Book> findByAddedByIdAndDeletedAtIsNull(Long authorUserId);
 
+    Page<Book> findByStatusAndDeletedAtIsNull(BookStatus status, Pageable pageable);
+
     @Query("""
             SELECT b FROM Book b
             WHERE b.status = :status

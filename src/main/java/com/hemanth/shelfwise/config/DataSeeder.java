@@ -9,9 +9,11 @@ import com.hemanth.shelfwise.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Component
@@ -21,6 +23,7 @@ public class DataSeeder implements CommandLineRunner {
         private final BookRepository bookRepository;
         private final UserRepository userRepository;
         private final PasswordEncoder passwordEncoder;
+        private final Environment environment;
         private final String adminUsername;
         private final String adminEmail;
         private final String adminPassword;
@@ -29,12 +32,14 @@ public class DataSeeder implements CommandLineRunner {
                         BookRepository bookRepository,
                         UserRepository userRepository,
                         PasswordEncoder passwordEncoder,
+                        Environment environment,
                         @Value("${shelfwise.admin.username:}") String adminUsername,
                         @Value("${shelfwise.admin.email:}") String adminEmail,
                         @Value("${shelfwise.admin.password:}") String adminPassword) {
                 this.bookRepository = bookRepository;
                 this.userRepository = userRepository;
                 this.passwordEncoder = passwordEncoder;
+                this.environment = environment;
                 this.adminUsername = adminUsername == null ? "" : adminUsername.trim();
                 this.adminEmail = adminEmail == null ? "" : adminEmail.trim();
                 this.adminPassword = adminPassword == null ? "" : adminPassword;
@@ -44,7 +49,8 @@ public class DataSeeder implements CommandLineRunner {
         public void run(String... args) {
                 User adminUser = bootstrapAdminIfConfigured();
 
-                if (userRepository.count() == 0) {
+                boolean isDevProfile = Arrays.asList(environment.getActiveProfiles()).contains("dev");
+                if (isDevProfile && userRepository.count() == 0) {
                         User alice = new User();
                         alice.setUsername("alice");
                         alice.setEmail("alice@shelfwise.local");
@@ -143,8 +149,10 @@ public class DataSeeder implements CommandLineRunner {
                 return userRepository.findByUsername(adminUsername)
                                 .map(existing -> {
                                         if (existing.getRole() != Role.ADMIN) {
-                                                existing.setRole(Role.ADMIN);
-                                                return userRepository.save(existing);
+                                                throw new IllegalStateException(
+                                                                "Refusing to start: username '" + adminUsername
+                                                                                + "' is already registered with role "
+                                                                                + existing.getRole());
                                         }
                                         return existing;
                                 })

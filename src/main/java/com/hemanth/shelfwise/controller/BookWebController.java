@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -128,10 +129,10 @@ public class BookWebController {
     }
 
     private User requireUser(Principal principal) {
-        if (principal == null) {
-            throw new IllegalStateException("Authenticated user not found");
+        if (principal == null || principal.getName() == null || principal.getName().isBlank()) {
+            throw new AccessDeniedException("Authenticated user not found");
         }
         return userRepository.findByUsername(principal.getName())
-                .orElseThrow(() -> new IllegalStateException("User not found: " + principal.getName()));
+                .orElseThrow(() -> new AccessDeniedException("User not found: " + principal.getName()));
     }
 }
