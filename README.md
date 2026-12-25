@@ -17,7 +17,7 @@ A Spring Boot book-tracking and review platform with context-aware spoiler maski
 
 - **Language & Framework:** Java 21, Spring Boot, Spring Web, Spring Data JPA, Spring Security, Thymeleaf
 - **Database & Migrations:** MySQL 8.4 (Docker Compose), Flyway (`V1__init.sql`)
-- **Security & API:** JJWT `0.12.6`, Spring Validation, Springdoc OpenAPI `2.8.6`
+- **Security & API:** JJWT `0.12.6`, Spring Validation, Springdoc OpenAPI `3.0.0`
 - **External Integrations:** Spring `RestClient` (Open Library API & BYOK AI chat completions)
 - **Testing:** JUnit 5, Mockito, H2 (test profile)
 
@@ -46,7 +46,7 @@ Update `.env` with your values:
 | `SHELFWISE_ADMIN_PASSWORD` | Optional admin bootstrap password | Blank |
 | `AI_API_KEY` | Optional API key for AI endpoints | Blank (returns `503` gracefully) |
 | `AI_BASE_URL` | OpenAI-compatible base URL | `https://integrate.api.nvidia.com/v1` |
-| `AI_MODEL` | Model identifier for AI requests | `meta/llama-3.1-8b-instruct` |
+| `AI_MODEL` | Model identifier for AI requests | `nvidia/nemotron-3.5-lightning-30b-a3b` |
 
 ### 3. Run the Application
 
@@ -63,7 +63,7 @@ set -a && source .env && set +a
 java -jar target/shelfwise-0.0.1-SNAPSHOT.jar
 ```
 
-On first startup, Flyway creates all 6 application tables and `DataSeeder` loads 20 approved starter books plus demo readers (`alice` and `bob`).
+On first startup, Flyway creates all 6 application tables and `DataSeeder` loads 20 approved starter books. Demo readers (`alice` and `bob`) are created only when the `dev` profile is active (`SPRING_PROFILES_ACTIVE=dev`).
 
 ## Web Pages & Docs
 
