@@ -19,7 +19,7 @@ A Spring Boot book-tracking and review platform with context-aware spoiler maski
 - **Database & Migrations:** MySQL 8.4 (Docker Compose), Flyway (`V1__init.sql`)
 - **Security & API:** JJWT `0.12.6`, Spring Validation, Springdoc OpenAPI `2.8.6`
 - **External Integrations:** Spring `RestClient` (Open Library API & BYOK AI chat completions)
-- **Testing:** JUnit 5, Mockito
+- **Testing:** JUnit 5, Mockito, H2 (test profile)
 
 ## Quick Start
 
@@ -41,6 +41,9 @@ Update `.env` with your values:
 | :--- | :--- | :--- |
 | `JWT_SECRET` | Signing secret for JWT tokens (32+ chars) | Required in production |
 | `JWT_EXPIRATION_MS` | JWT lifetime in milliseconds | `86400000` (24 hours) |
+| `SHELFWISE_ADMIN_USERNAME` | Optional admin bootstrap username | Blank |
+| `SHELFWISE_ADMIN_EMAIL` | Optional admin bootstrap email | Blank |
+| `SHELFWISE_ADMIN_PASSWORD` | Optional admin bootstrap password | Blank |
 | `AI_API_KEY` | Optional API key for AI endpoints | Blank (returns `503` gracefully) |
 | `AI_BASE_URL` | OpenAI-compatible base URL | `https://integrate.api.nvidia.com/v1` |
 | `AI_MODEL` | Model identifier for AI requests | `meta/llama-3.1-8b-instruct` |
@@ -95,18 +98,30 @@ On first startup, Flyway creates all 6 application tables and `DataSeeder` loads
   - `POST /api/author-requests`, `GET /api/author-requests/me` — Submit and view verification requests
   - `GET /api/author/analytics`, `GET /api/author/books/{bookId}/analytics` — Author metrics (`AUTHOR` / `ADMIN`)
 - **Admin (`/api/admin`)** *(`ADMIN` only)*
+  - `GET /api/admin/books?status=PENDING` — View books awaiting moderation (default `PENDING`)
   - `POST /api/admin/books/import?isbn={isbn}` — Import book metadata from Open Library
   - `GET /api/admin/author-requests`, `PATCH /api/admin/author-requests/{id}` — Review author requests
 
-## Testing
+## Testing & CI
+
+GitHub Actions runs `./mvnw -B test` on pushes to `master` using H2 in-memory test isolation (`src/test/resources/application.properties`), keeping `DataSeeder` out of the test path.
 
 ```bash
-# Run all tests
-./mvnw test
+# Run all tests (7 passing: ShelfwiseApplicationTests, ReviewOwnershipTest, ShelfOwnershipTest, ReviewServiceTest)
+./mvnw -B test
 
 # Run spoiler-masking unit tests only
 ./mvnw test -Dtest=ReviewServiceTest
+
+# Reset local MySQL volume cleanly
+docker compose down -v && docker compose up -d
 ```
+
+## Security & Moderation Notes
+
+- **Authorization errors:** Unauthorized cross-user review mutations return `403 Forbidden` via `GlobalExceptionHandler`; shelf lookups/mutations are scoped to the authenticated user's `(userId, bookId)`.
+- **Admin moderation:** Use `GET /api/admin/books?status=PENDING` (default `PENDING`) with approval/rejection endpoints.
+- **Environment setup:** Copy `.env.example` to `.env`, set a 32+ character `JWT_SECRET`, and configure `SHELFWISE_ADMIN_*` / optional `AI_*` variables as needed.
 
 ## Project Milestones
 
@@ -118,3 +133,4 @@ On first startup, Flyway creates all 6 application tables and `DataSeeder` loads
 - `v0.6-milestone-6` — BYOK AI integration with `503` fallback
 - `v0.7-milestone-7` — Unit tests (`ReviewServiceTest`), Swagger/OpenAPI docs, `.env.example`
 - `v1.0-milestone-8` — Production JAR packaging & `README.md`
+- `v1.0.2` — Ownership hardening (`403` mapping), `ReviewOwnershipTest`, `ShelfOwnershipTest`, `.env.example` cleanup, GitHub Actions CI
