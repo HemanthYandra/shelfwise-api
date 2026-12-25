@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Shelf — ShelfWise</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f0f10;
+            color: #f4f4f5;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #fb923c;
+        }
+
+        a.nav {
+            color: #d4d4d8;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tabs a {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #27272a;
+            color: #d4d4d8;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .tabs a.active {
+            background: #f97316;
+            border-color: #f97316;
+            color: #0f0f10;
+            font-weight: 600;
+        }
+
+        .item {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #f4f4f5;
+            text-decoration: none;
+        }
+
+        .meta {
+            color: #a1a1aa;
+            font-size: 0.88rem;
+            margin-top: 4px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        select,
+        button {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #2e2e32;
+            background: #0f0f10;
+            color: #f4f4f5;
+            font-size: 0.85rem;
+        }
+
+        button {
+            background: #f97316;
+            border-color: #f97316;
+            color: #0f0f10;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button.danger {
+            background: transparent;
+            border-color: #52525b;
+            color: #f87171;
+        }
+
+        .empty {
+            text-align: center;
+            color: #a1a1aa;
+            padding: 40px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>My Shelf</h1>
+            <a class="nav" th:href="@{/books}">&larr; Back to Catalog</a>
+        </header>
+
+        <div class="tabs">
+            <a th:href="@{/shelf(viewerUserId=${viewerUserId})}"
+                th:classappend="${selectedStatus == null} ? 'active'">All</a>
+            <a th:href="@{/shelf(viewerUserId=${viewerUserId}, status='TO_READ')}"
+                th:classappend="${selectedStatus?.name() == 'TO_READ'} ? 'active'">To Read</a>
+            <a th:href="@{/shelf(viewerUserId=${viewerUserId}, status='READING')}"
+                th:classappend="${selectedStatus?.name() == 'READING'} ? 'active'">Reading</a>
+            <a th:href="@{/shelf(viewerUserId=${viewerUserId}, status='FINISHED')}"
+                th:classappend="${selectedStatus?.name() == 'FINISHED'} ? 'active'">Finished</a>
+        </div>
+
+        <div class="empty" th:if="${#lists.isEmpty(items)}">
+            No books on this shelf yet.
+        </div>
+
+        <div class="item" th:each="item : ${items}">
+            <div>
+                <a class="title" th:href="@{/books/{id}(id=${item.bookId}, viewerUserId=${viewerUserId})}"
+                    th:text="${item.title}">Book Title</a>
+                <div class="meta"
+                    th:text="'by ' + ${item.author} + (${item.genre != null} ? ' · ' + ${item.genre} : '')">Author</div>
+            </div>
+            <div class="actions">
+                <form th:action="@{/shelf/{bookId}/status(bookId=${item.bookId})}" method="post"
+                    style="display:flex; gap:6px;">
+                    <input type="hidden" name="viewerUserId" th:value="${viewerUserId}">
+                    <select name="status">
+                        <option value="TO_READ" th:selected="${item.status.name() == 'TO_READ'}">To Read</option>
+                        <option value="READING" th:selected="${item.status.name() == 'READING'}">Reading</option>
+                        <option value="FINISHED" th:selected="${item.status.name() == 'FINISHED'}">Finished</option>
+                    </select>
+                    <button type="submit">Update</button>
+                </form>
+                <form th:action="@{/shelf/{bookId}/remove(bookId=${item.bookId})}" method="post">
+                    <input type="hidden" name="viewerUserId" th:value="${viewerUserId}">
+                    <button class="danger" type="submit">Remove</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

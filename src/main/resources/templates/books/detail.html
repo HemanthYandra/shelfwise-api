@@ -15,22 +15,27 @@
         }
 
         .container {
-            max-width: 720px;
+            max-width: 760px;
             margin: 0 auto;
         }
 
-        .back {
-            display: inline-block;
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .top-nav a {
             color: #fb923c;
             text-decoration: none;
-            margin-bottom: 20px;
         }
 
         .card {
             background: #18181b;
             border: 1px solid #27272a;
             border-radius: 14px;
-            padding: 28px;
+            padding: 24px;
+            margin-bottom: 20px;
         }
 
         .badge {
@@ -40,41 +45,94 @@
             padding: 4px 10px;
             border-radius: 999px;
             font-size: 0.82rem;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         h1 {
             margin: 0 0 8px;
-            font-size: 2rem;
+            font-size: 1.9rem;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            font-size: 1.2rem;
+            color: #fb923c;
         }
 
         .author {
             color: #a1a1aa;
-            font-size: 1.05rem;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .desc {
             line-height: 1.6;
             color: #e4e4e7;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .meta {
             border-top: 1px solid #27272a;
-            padding-top: 14px;
+            padding-top: 12px;
             font-size: 0.88rem;
             color: #a1a1aa;
             display: flex;
             gap: 20px;
             flex-wrap: wrap;
         }
+
+        select,
+        textarea,
+        button {
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid #2e2e32;
+            background: #0f0f10;
+            color: #f4f4f5;
+            font-size: 0.92rem;
+        }
+
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 80px;
+            margin: 10px 0;
+        }
+
+        button {
+            background: #f97316;
+            border-color: #f97316;
+            color: #0f0f10;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .review {
+            border-top: 1px solid #27272a;
+            padding: 14px 0;
+        }
+
+        .review:first-of-type {
+            border-top: none;
+        }
+
+        .spoiler-box {
+            background: #27272a;
+            color: #fdba74;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-top: 6px;
+        }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <a class="back" th:href="@{/books}">&larr; Back to Catalog</a>
+        <div class="top-nav">
+            <a th:href="@{/books}">&larr; Back to Catalog</a>
+            <a th:href="@{/shelf(viewerUserId=${viewerUserId})}">My Shelf &rarr;</a>
+        </div>
+
         <div class="card">
             <span class="badge" th:if="${book.genre != null}" th:text="${book.genre}">Genre</span>
             <h1 th:text="${book.title}">Book Title</h1>
@@ -83,7 +141,58 @@
                 Description</p>
             <div class="meta">
                 <span th:if="${book.isbn != null}" th:text="'ISBN: ' + ${book.isbn}">ISBN</span>
-                <span th:text="'Status: ' + ${book.status}">Status</span>
+                <span
+                    th:text="'Avg Rating: ' + (${averageRating != null} ? ${#numbers.formatDecimal(averageRating, 1, 1)} + ' / 5' : 'No ratings yet')">Rating</span>
+            </div>
+
+            <form th:action="@{/shelf/add}" method="post"
+                style="margin-top:16px; display:flex; gap:10px; align-items:center;">
+                <input type="hidden" name="viewerUserId" th:value="${viewerUserId}">
+                <input type="hidden" name="bookId" th:value="${book.id}">
+                <select name="status">
+                    <option value="TO_READ" th:selected="${readingStatus?.name() == 'TO_READ'}">To Read</option>
+                    <option value="READING" th:selected="${readingStatus?.name() == 'READING'}">Reading</option>
+                    <option value="FINISHED" th:selected="${readingStatus?.name() == 'FINISHED'}">Finished</option>
+                </select>
+                <button type="submit" th:text="${readingStatus == null} ? 'Add to Shelf' : 'Update Shelf'">Add to
+                    Shelf</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Write a Review</h2>
+            <form th:action="@{/books/{id}/reviews(id=${book.id})}" method="post">
+                <input type="hidden" name="viewerUserId" th:value="${viewerUserId}">
+                <label>Rating:
+                    <select name="rating">
+                        <option value="5">5 ★</option>
+                        <option value="4">4 ★</option>
+                        <option value="3">3 ★</option>
+                        <option value="2">2 ★</option>
+                        <option value="1">1 ★</option>
+                    </select>
+                </label>
+                <textarea name="rawNotes" placeholder="Share your thoughts about this book..." required></textarea>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <label><input type="checkbox" name="hasSpoilers" value="true"> Contains spoilers</label>
+                    <button type="submit">Post Review</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Reviews</h2>
+            <div th:if="${#lists.isEmpty(reviews)}" style="color:#a1a1aa;">No reviews yet.</div>
+            <div class="review" th:each="r : ${reviews}">
+                <div>
+                    <strong th:text="${r.username}">username</strong>
+                    <span style="color:#fb923c; margin-left:8px;" th:text="${r.rating} + ' / 5 ★'">5 / 5 ★</span>
+                    <span class="badge" th:if="${r.hasSpoilers}" style="margin-left:8px;">Spoiler</span>
+                </div>
+                <div class="spoiler-box" th:if="${r.masked}">
+                    Spoiler hidden — mark this book as <strong>Finished</strong> on your shelf to reveal.
+                </div>
+                <p th:if="${!r.masked}" th:text="${r.rawNotes}" style="color:#e4e4e7; margin:8px 0 0;"></p>
             </div>
         </div>
     </div>
