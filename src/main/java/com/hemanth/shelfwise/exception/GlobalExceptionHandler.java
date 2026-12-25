@@ -32,4 +32,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorResponse.of(400, "Validation Failed", "Invalid request data", fieldErrors));
     }
+
+    @ExceptionHandler(AiUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleAiUnavailable(AiUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ApiErrorResponse.of(503, "Service Unavailable", ex.getMessage()));
+    }
 }
