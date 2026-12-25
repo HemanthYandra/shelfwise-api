@@ -1,0 +1,16 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: shelfwise-mysql
+    environment:
+      MYSQL_DATABASE: shelfwise_db
+      MYSQL_USER: shelfwise_user
+      MYSQL_PASSWORD: shelfwise_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:

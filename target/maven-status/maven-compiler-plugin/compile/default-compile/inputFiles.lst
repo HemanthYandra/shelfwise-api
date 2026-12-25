@@ -1,0 +1,12 @@
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/ShelfwiseApplication.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/config/DataSeeder.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/entity/AuthorRequest.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/entity/Book.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/entity/BookStatus.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/entity/ReadingStatus.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/entity/RequestStatus.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/entity/Review.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/entity/Role.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/entity/User.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/entity/UserBook.java
+/Users/hemanthyandra/Developer/My Personal Projects/shelfwise/shelfwise/src/main/java/com/hemanth/shelfwise/repository/BookRepository.java
