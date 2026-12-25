@@ -2,60 +2,71 @@ package com.hemanth.shelfwise.controller;
 
 import com.hemanth.shelfwise.dto.ShelfRequest;
 import com.hemanth.shelfwise.entity.ReadingStatus;
+import com.hemanth.shelfwise.entity.User;
+import com.hemanth.shelfwise.repository.UserRepository;
 import com.hemanth.shelfwise.service.ShelfService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
 
 @Controller
 @RequestMapping("/shelf")
 public class ShelfWebController {
 
     private final ShelfService shelfService;
+    private final UserRepository userRepository;
 
-    public ShelfWebController(ShelfService shelfService) {
+    public ShelfWebController(ShelfService shelfService, UserRepository userRepository) {
         this.shelfService = shelfService;
+        this.userRepository = userRepository;
+    }
+
+    private User currentUser(Principal principal) {
+        return userRepository.findByUsername(principal.getName())
+                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
     }
 
     @GetMapping
     public String viewShelf(
-            @RequestParam(defaultValue = "1") Long viewerUserId,
+            Principal principal,
             @RequestParam(required = false) ReadingStatus status,
             Model model) {
-        model.addAttribute("items", shelfService.getShelf(viewerUserId, status));
+        User user = currentUser(principal);
+        model.addAttribute("items", shelfService.getShelf(user.getId(), status));
         model.addAttribute("selectedStatus", status);
-        model.addAttribute("viewerUserId", viewerUserId);
+        model.addAttribute("viewerUserId", user.getId());
         return "shelf/list";
     }
 
     @PostMapping("/add")
     public String addOrUpdate(
-            @RequestParam(defaultValue = "1") Long viewerUserId,
+            Principal principal,
             @RequestParam Long bookId,
             @RequestParam ReadingStatus status) {
-        ReadingStatus existing = shelfService.getUserReadingStatus(viewerUserId, bookId);
+        User user = currentUser(principal);
+        ReadingStatus existing = shelfService.getUserReadingStatus(user.getId(), bookId);
         if (existing == null) {
-            shelfService.addToShelf(viewerUserId, new ShelfRequest(bookId, status));
+            shelfService.addToShelf(user.getId(), new ShelfRequest(bookId, status));
         } else {
-            shelfService.updateStatus(viewerUserId, bookId, status);
+            shelfService.updateStatus(user.getId(), bookId, status);
         }
-        return "redirect:/books/" + bookId + "?viewerUserId=" + viewerUserId;
+        return "redirect:/books/" + bookId;
     }
 
     @PostMapping("/{bookId}/status")
     public String updateStatus(
-            @RequestParam(defaultValue = "1") Long viewerUserId,
+            Principal principal,
             @PathVariable Long bookId,
             @RequestParam ReadingStatus status) {
-        shelfService.updateStatus(viewerUserId, bookId, status);
-        return "redirect:/shelf?viewerUserId=" + viewerUserId;
+        shelfService.updateStatus(currentUser(principal).getId(), bookId, status);
+        return "redirect:/shelf";
     }
 
     @PostMapping("/{bookId}/remove")
-    public String remove(
-            @RequestParam(defaultValue = "1") Long viewerUserId,
-            @PathVariable Long bookId) {
-        shelfService.removeFromShelf(viewerUserId, bookId);
-        return "redirect:/shelf?viewerUserId=" + viewerUserId;
+    public String remove(Principal principal, @PathVariable Long bookId) {
+        shelfService.removeFromShelf(currentUser(principal).getId(), bookId);
+        return "redirect:/shelf";
     }
 }

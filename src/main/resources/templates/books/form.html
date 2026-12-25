@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Book — ShelfWise</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f0f10;
+            color: #f4f4f5;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .back {
+            color: #fb923c;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 18px;
+        }
+
+        .card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        h1 {
+            margin: 0 0 18px;
+            color: #fb923c;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: #d4d4d8;
+            margin-bottom: 6px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #2e2e32;
+            background: #0f0f10;
+            color: #f4f4f5;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+        }
+
+        textarea {
+            min-height: 90px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            background: #f97316;
+            color: #0f0f10;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a class="back" th:href="@{/books}">&larr; Back to Catalog</a>
+        <div class="card">
+            <h1>Add a Book</h1>
+            <form th:action="@{/author/books}" method="post">
+                <label for="title">Title</label>
+                <input id="title" type="text" name="title" required>
+
+                <label for="author">Author</label>
+                <input id="author" type="text" name="author" required>
+
+                <label for="genre">Genre</label>
+                <input id="genre" type="text" name="genre" placeholder="e.g. Sci-Fi, Thriller">
+
+                <label for="isbn">ISBN</label>
+                <input id="isbn" type="text" name="isbn" placeholder="Optional">
+
+                <label for="description">Description</label>
+                <textarea id="description" name="description"></textarea>
+
+                <button type="submit">Submit Book</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

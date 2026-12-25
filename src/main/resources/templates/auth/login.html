@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — ShelfWise</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f0f10;
+            color: #f4f4f5;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 14px;
+            padding: 28px;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        h1 {
+            margin: 0 0 18px;
+            color: #fb923c;
+            font-size: 1.6rem;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: #d4d4d8;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #2e2e32;
+            background: #0f0f10;
+            color: #f4f4f5;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: #f97316;
+            color: #0f0f10;
+            font-weight: 600;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #fb923c;
+        }
+
+        .msg {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+        }
+
+        .err {
+            background: #3b1d1d;
+            color: #fca5a5;
+            border: 1px solid #7f1d1d;
+        }
+
+        .ok {
+            background: #143322;
+            color: #86efac;
+            border: 1px solid #166534;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.88rem;
+            color: #a1a1aa;
+        }
+
+        .footer a {
+            color: #fb923c;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>Sign in to ShelfWise</h1>
+        <div class="msg err" th:if="${param.error}">Invalid username or password.</div>
+        <div class="msg ok" th:if="${param.registered}">Account created! You can now sign in.</div>
+        <div class="msg ok" th:if="${param.logout}">You have been logged out.</div>
+
+        <form th:action="@{/login}" method="post">
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" required autofocus>
+
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" required>
+
+            <button type="submit">Log In</button>
+        </form>
+
+        <div class="footer">
+            New here? <a th:href="@{/register}">Create an account</a> · <a th:href="@{/books}">Catalog</a>
+        </div>
+    </div>
+</body>
+
+</html>
