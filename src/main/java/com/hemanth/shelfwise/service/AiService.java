@@ -6,6 +6,7 @@ import com.hemanth.shelfwise.dto.SpoilerCheckResponse;
 import com.hemanth.shelfwise.entity.Book;
 import com.hemanth.shelfwise.entity.BookStatus;
 import com.hemanth.shelfwise.entity.Review;
+import com.hemanth.shelfwise.entity.Role;
 import com.hemanth.shelfwise.entity.User;
 import com.hemanth.shelfwise.exception.AiUnavailableException;
 import com.hemanth.shelfwise.exception.ResourceNotFoundException;
@@ -17,6 +18,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.util.List;
 import java.util.Map;
@@ -48,12 +51,7 @@ public class AiService {
 
     @Transactional
     public ReviewResponse polishReview(Long reviewId, User currentUser) {
-        Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new ResourceNotFoundException("Review not found: " + reviewId));
-
-        if (!review.getUser().getId().equals(currentUser.getId())) {
-            throw new AccessDeniedException("You can only polish your own reviews");
-        }
+        Review review = getOwnedReview(reviewId, currentUser, "polish");
 
         String prompt = "Polish this short book review into 2-3 crisp sentences with no extra commentary:\n"
                 + review.getRawNotes();
@@ -66,12 +64,7 @@ public class AiService {
     }
 
     public SpoilerCheckResponse detectSpoilers(Long reviewId, User currentUser) {
-        Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new ResourceNotFoundException("Review not found: " + reviewId));
-
-        if (!review.getUser().getId().equals(currentUser.getId())) {
-            throw new AccessDeniedException("You can only check your own reviews");
-        }
+        Review review = getOwnedReview(reviewId, currentUser, "check");
 
         String prompt = "Does this book review contain plot spoilers? Reply with YES or NO on the first line, "
                 + "then a one-sentence reason.\nReview: " + review.getRawNotes();
@@ -94,6 +87,18 @@ public class AiService {
         return new AiRecommendationResponse(mood, reply);
     }
 
+    private Review getOwnedReview(Long reviewId, User currentUser, String action) {
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new ResourceNotFoundException("Review not found: " + reviewId));
+
+        boolean isOwner = review.getUser().getId().equals(currentUser.getId());
+        boolean isAdmin = currentUser.getRole() == Role.ADMIN;
+        if (!isOwner && !isAdmin) {
+            throw new AccessDeniedException("You can only " + action + " your own reviews");
+        }
+        return review;
+    }
+
     @SuppressWarnings("unchecked")
     private String callChatCompletion(String userPrompt) {
         if (apiKey.isEmpty()) {
@@ -106,20 +111,40 @@ public class AiService {
                 "messages", List.of(Map.of("role", "user", "content", userPrompt)),
                 "temperature", 0.5);
 
-        Map<String, Object> response = restClient.post()
-                .uri("/chat/completions")
-                .header("Authorization", "Bearer " + apiKey)
-                .header("Content-Type", "application/json")
-                .body(body)
-                .retrieve()
-                .body(Map.class);
+        Map<String, Object> response;
+        try {
+            response = restClient.post()
+                    .uri("/chat/completions")
+                    .header("Authorization", "Bearer " + apiKey)
+                    .header("Content-Type", "application/json")
+                    .body(body)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (RestClientResponseException ex) {
+            throw new AiUnavailableException(
+                    "AI provider error (" + ex.getStatusCode().value() + "): " + ex.getResponseBodyAsString());
+        } catch (RestClientException ex) {
+            throw new AiUnavailableException("Failed to reach AI provider: " + ex.getMessage());
+        }
 
         if (response == null || !(response.get("choices") instanceof List<?> choices) || choices.isEmpty()) {
             throw new AiUnavailableException("AI provider returned an empty response.");
         }
 
-        Map<String, Object> first = (Map<String, Object>) choices.get(0);
-        Map<String, Object> message = (Map<String, Object>) first.get("message");
-        return String.valueOf(message.get("content"));
+        if (!(choices.get(0) instanceof Map<?, ?> first)) {
+            throw new AiUnavailableException("AI provider returned an invalid choice payload.");
+        }
+
+        Object rawMessage = first.get("message");
+        if (!(rawMessage instanceof Map<?, ?> message)) {
+            throw new AiUnavailableException("AI provider response is missing message content.");
+        }
+
+        Object content = message.get("content");
+        if (content == null || content.toString().isBlank()) {
+            throw new AiUnavailableException("AI provider returned blank content.");
+        }
+
+        return content.toString();
     }
 }
